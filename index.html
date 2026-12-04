@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#145c4b">
+<title>Deen Together</title>
+<style>
+:root{--green:#145c4b;--mint:#e8f5ef;--gold:#e9b949;--ink:#18332d;--muted:#64756f;--paper:#fbfdfb;--line:#dce9e2}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#eff8f2,#fbfdfb 42%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink)}
+main{max-width:760px;margin:auto;padding:20px 15px 40px}.top{text-align:center;padding:14px 8px 20px}.moon{font-size:35px}.top h1{margin:5px 0;color:var(--green);font-size:clamp(30px,8vw,43px)}.top p{margin:0;color:var(--muted)}
+.panel{background:white;border:1px solid var(--line);border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 8px 24px #174b3510}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:12px}.player{border:2px solid var(--line);border-radius:18px;padding:14px;text-align:center}.player.active{border-color:var(--gold);background:#fffaf0}.avatar{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;margin:0 auto 8px;font-size:39px;background:var(--mint)}.player h3{margin:3px 0;font-size:18px}.player small{color:var(--muted)}.score{font-weight:800;font-size:24px;color:var(--green);margin-top:5px}
+h2{font-size:19px;margin:0 0 13px}.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit}
+button{border:0;border-radius:13px;padding:13px 16px;font:inherit;font-weight:700;cursor:pointer}.primary{background:var(--green);color:white;width:100%;margin-top:14px}.secondary{background:var(--mint);color:var(--green)}.answers{display:grid;gap:10px;margin-top:17px}.answer{background:#f5f8f6;border:1px solid var(--line);text-align:left;color:var(--ink);font-weight:600}.answer:disabled{opacity:.75;cursor:default}.answer.correct{background:#e2f5e9;border-color:#58a875}.answer.wrong{background:#fff0ed;border-color:#dc8d7d}
+.question-meta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:13px}.question{font-size:21px;line-height:1.45;margin:14px 0}.notice{padding:12px;border-radius:12px;background:var(--mint);margin-top:12px;font-weight:600}.hidden{display:none}.footer{text-align:center;color:var(--muted);font-size:12px;padding:10px}.pill{display:inline-block;background:#fff4d7;color:#795b12;border-radius:99px;padding:5px 10px;font-size:12px;font-weight:700}
+@media(max-width:420px){.settings{grid-template-columns:1fr}.panel{padding:15px}.avatar{width:65px;height:65px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top">
+  <div class="moon">🌙 ✨</div>
+  <h1>Deen Together</h1>
+  <p>Learn, remember and grow together — خطوة بخطوة نتعلم معاً</p>
+</header>
+
+<section class="panel">
+  <h2>Meet the players | اللاعبان</h2>
+  <div class="players">
+    <div class="player active" id="card-roqaya">
+      <div class="avatar">🧕🏻</div>
+      <h3>Roqaya</h3><small>🇲🇾 Malaysian player</small>
+      <div class="score" id="score-roqaya">0</div><small>points | نقطة</small>
+    </div>
+    <div class="player" id="card-adam">
+      <div class="avatar">🧒🏻</div>
+      <h3>Adam</h3><small>🇲🇦 Moroccan player</small>
+      <div class="score" id="score-adam">0</div><small>points | نقطة</small>
+    </div>
+  </div>
+</section>
+
+<section class="panel" id="setup">
+  <h2>Game settings | إعدادات اللعبة</h2>
+  <div class="settings">
+    <div><label for="language">Language | اللغة</label><select id="language"><option value="both">Both — العربية والإنجليزية</option><option value="en">English</option><option value="ar">العربية</option></select></div>
+    <div><label for="level">Difficulty | المستوى</label><select id="level"><option value="mixed">Mixed — مختلط</option><option value="easy">Easy — سهل</option><option value="medium">Medium — متوسط</option><option value="hard">Hard — صعب</option></select></div>
+  </div>
+  <button class="primary" id="start">Start playing | ابدأ اللعب</button>
+</section>
+
+<section class="panel hidden" id="game">
+  <div class="question-meta"><span id="turn">Roqaya's turn</span><span id="progress">Question 1</span></div>
+  <div class="pill" id="difficulty">Mixed</div>
+  <div class="question" id="question"></div>
+  <div class="answers" id="answers"></div>
+  <div class="notice hidden" id="feedback" aria-live="polite"></div>
+  <button class="primary hidden" id="next">Next turn | الدور التالي</button>
+</section>
+
+<section class="panel hidden" id="result">
+  <h2>Game finished | انتهت اللعبة</h2>
+  <div class="question" id="winner"></div>
+  <p id="finalscores"></p>
+  <button class="primary" id="again">Play again | العبوا مجدداً</button>
+</section>
+<div class="footer">A friendly learning game. Verify detailed religious questions with trusted teachers and sources.</div>
+</main>
+<script>
+const bank = [
+{d:"easy",q:["How many obligatory prayers are there each day?","كم عدد الصلوات المفروضة في اليوم؟"],a:["Five","Three","Four","Six"],c:0,e:"The five daily prayers are Fajr, Dhuhr, Asr, Maghrib and Isha."},
+{d:"easy",q:["What is the holy book of Islam?","ما الكتاب المقدس عند المسلمين؟"],a:["The Qur’an","The Torah","The Psalms","The Gospel"],c:0,e:"The Qur’an is the holy book revealed to Prophet Muhammad ﷺ."},
+{d:"easy",q:["Which month do Muslims fast in?","في أي شهر يصوم المسلمون؟"],a:["Ramadan","Muharram","Shawwal","Rajab"],c:0,e:"Muslims fast during the month of Ramadan."},
+{d:"easy",q:["What is the direction Muslims face in prayer called?","ما اسم الاتجاه الذي يستقبله المسلمون في الصلاة؟"],a:["Qibla","Hijrah","Mihrab","Minbar"],c:0,e:"The Qibla is the direction of the Kaaba in Makkah."},
+{d:"easy",q:["Who was the final prophet in Islam?","من هو خاتم الأنبياء في الإسلام؟"],a:["Prophet Muhammad ﷺ","Prophet Musa عليه السلام","Prophet Isa عليه السلام","Prophet Ibrahim عليه السلام"],c:0,e:"Muslims believe Prophet Muhammad ﷺ is the final prophet."},
+{d:"medium",q:["What is the name of the night journey from Makkah to Jerusalem?","ما اسم الرحلة الليلية من مكة إلى القدس؟"],a:["Al-Isra’","Hijrah","Badr","فتح مكة"],c:0,e:"Al-Isra’ refers to the night journey to Al-Aqsa Mosque."},
+{d:"medium",q:["Which angel brought revelation to the prophets?","أيّ مَلَك كان ينزل بالوحي على الأنبياء؟"],a:["Jibril عليه السلام","Mikail عليه السلام","Israfil عليه السلام","Malik عليه السلام"],c:0,e:"Jibril عليه السلام conveyed Allah’s revelation."},
+{d:"medium",q:["What is Zakat primarily about?","بماذا تتعلق الزكاة أساساً؟"],a:["Giving a prescribed share of wealth to eligible recipients","Fasting every Monday","Travelling to Makkah every year","Reading one book"],c:0,e:"Zakat is an obligatory act of giving for those who meet its conditions."},
+{d:"medium",q:["Which month comes directly after Ramadan?","أي شهر يأتي مباشرة بعد رمضان؟"],a:["Shawwal","Sha‘ban","Dhul-Hijjah","Safar"],c:0,e:"Shawwal follows Ramadan."},
+{d:"hard",q:["What is the name of the treaty made at Hudaybiyyah?","ما اسم الاتفاق الذي عُقد في الحديبية؟"],a:["Sulh al-Hudaybiyyah","Treaty of Aqabah","Charter of Madinah","Conquest of Makkah"],c:0,e:"The Treaty of Hudaybiyyah was an important agreement in Islamic history."},
+{d:"hard",q:["Which surah is known as Umm al-Kitab?","أي سورة تُعرف باسم أم الكتاب؟"],a:["Al-Fatihah","Al-Baqarah","Al-Ikhlas","An-Nas"],c:0,e:"Surah Al-Fatihah is also known as Umm al-Kitab."},
+{d:"hard",q:["In which year of the Hijrah did the Battle of Badr take place?","في أي سنة هجرية وقعت غزوة بدر؟"],a:["2 AH","1 AH","3 AH","5 AH"],c:0,e:"The Battle of Badr took place in 2 AH."}
+];
+let players=["Roqaya","Adam"], scores=[0,0], turn=0, order=[], index=0, answered=false, current=null;
+const $=id=>document.getElementById(id);
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function langText(pair){const l=$("language").value;return l==="ar"?pair[1]:l==="en"?pair[0]:pair[0]+" | "+pair[1]}
+function updatePlayers(){players.forEach((p,i)=>{$("score-"+p.toLowerCase()).textContent=scores[i];$("card-"+p.toLowerCase()).classList.toggle("active",turn===i)})}
+function startGame(){
+ scores=[0,0];turn=0;index=0;answered=false;
+ let level=$("level").value;order=shuffle(bank.filter(x=>level==="mixed"||x.d===level));
+ if(!order.length)order=shuffle(bank);
+ $("setup").classList.add("hidden");$("result").classList.add("hidden");$("game").classList.remove("hidden");updatePlayers();showQuestion();
+}
+function showQuestion(){
+ if(index>=order.length){finish();return}
+ current=order[index];answered=false;
+ $("turn").textContent=players[turn]+"'s turn | دور "+players[turn];
+ $("progress").textContent=($("language").value==="ar"?"السؤال ":"Question ")+(index+1)+" / "+order.length;
+ $("difficulty").textContent={easy:"Easy | سهل",medium:"Medium | متوسط",hard:"Hard | صعب"}[current.d];
+ $("question").textContent=langText(current.q);
+ $("answers").innerHTML="";$("feedback").classList.add("hidden");$("next").classList.add("hidden");
+ current.a.forEach((a,i)=>{let b=document.createElement("button");b.className="answer";b.textContent=a;b.onclick=()=>choose(i,b);$("answers").appendChild(b)});
+}
+function choose(i,btn){
+ if(answered)return;answered=true;
+ let buttons=[...$("answers").children];buttons.forEach((b,j)=>{b.disabled=true;if(j===current.c)b.classList.add("correct")});
+ if(i===current.c){scores[turn]+=10;$("feedback").textContent="Correct! +10 points 🎉 "+current.e}
+ else{btn.classList.add("wrong");$("feedback").textContent="Not quite. The correct answer is: "+current.a[current.c]+". "+current.e}
+ $("feedback").classList.remove("hidden");updatePlayers();$("next").classList.remove("hidden");
+}
+function nextTurn(){if(!answered)return;turn=1-turn;index++;updatePlayers();showQuestion()}
+function finish(){
+ $("game").classList.add("hidden");$("result").classList.remove("hidden");
+ let msg=scores[0]===scores[1]?"It’s a tie! تعادل جميل!":(scores[0]>scores[1]?"Roqaya":"Adam")+" wins this round! فاز بهذه الجولة!";
+ $("winner").textContent=msg;$("finalscores").textContent="Roqaya: "+scores[0]+" points   •   Adam: "+scores[1]+" points";
+}
+$("start").onclick=startGame;$("next").onclick=nextTurn;$("again").onclick=()=>{$("result").classList.add("hidden");$("setup").classList.remove("hidden")};
+</script>
+</body>
+</html>
